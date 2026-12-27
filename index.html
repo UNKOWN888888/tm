@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>하단 50% 축소 + 기록 버튼 제거 · Tampermonkey 설치</title>
+  <style>
+    body { margin: 12vh auto; max-width: 34rem; padding: 0 1.5rem; color: #19243b; font: 1rem/1.7 system-ui, sans-serif; word-break: keep-all; }
+    h1 { font-size: 1.55rem; letter-spacing: -.04em; }
+    a { color: #184fc6; text-underline-offset: .2em; }
+    #install { display: inline-block; padding: .75rem 1.2rem; color: white; background: #164dbf; border-radius: .65rem; font-weight: 650; text-decoration: none; }
+    #install:hover { background: #113d99; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>하단 50% 축소 + 기록 버튼 제거</h1>
+    <p>Tampermonkey 화면이 열리면 <strong>설치</strong> 또는 <strong>업데이트</strong>를 누르세요.</p>
+    <p><a id="install" href="https://raw.githubusercontent.com/UNKOWN888888/corner-history-userscript/main/corner-history.user.js">설치 화면 열기</a></p>
+    <p>코드만 보인다면 <a href="https://www.tampermonkey.net/">Tampermonkey</a>를 설치하고 활성화한 뒤 다시 시도하세요.</p>
+    <a href="https://github.com/UNKOWN888888/corner-history-userscript#readme">설치 방법과 소스 코드</a>
+  </main>
+  <script>
+    location.replace(document.getElementById('install').href);
+  </script>
+</body>
+</html>
