@@ -4,41 +4,157 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>하단 50% 축소 + 기록 버튼 제거 · Tampermonkey 설치</title>
+  <title>Tampermonkey 설치 안내</title>
   <style>
-    body { margin: 12vh auto; max-width: 34rem; padding: 0 1.5rem; color: #19243b; font: 1rem/1.7 system-ui, sans-serif; word-break: keep-all; }
-    h1 { font-size: 1.55rem; letter-spacing: -.04em; }
-    a { color: #184fc6; text-underline-offset: .2em; }
-    #install { display: inline-block; padding: .75rem 1.2rem; color: white; background: #164dbf; border-radius: .65rem; font-weight: 650; text-decoration: none; }
-    #install:hover { background: #113d99; }
+    * { box-sizing: border-box }
+    body { margin: 0; padding: 22px; min-height: 100svh; display: grid; place-items: center; background: #f3f6fb; color: #19263c; font: 16px/1.65 system-ui, sans-serif; word-break: keep-all }
+    main { width: min(100%, 31rem); padding: clamp(22px, 6vw, 38px); background: white; border: 1px solid #dbe2ee; border-radius: 20px; box-shadow: 0 16px 45px #253c600c }
+    header { display: flex; align-items: center; gap: .6rem; font-weight: 650; font-size: .91rem; color: #455875 }
+    svg { width: 26px; height: 26px; flex-shrink: 0 }
+    h1 { font-size: clamp(1.3rem, 5vw, 1.6rem); letter-spacing: -.04em; line-height: 1.4; margin: 1.55rem 0 .65rem }
+    p { margin: 0 0 1.25rem; color: #4a5971 }
+    a { color: #194fc1; text-underline-offset: .22em }
+    #extension { display: flex; gap: .55rem; align-items: center; justify-content: center; width: 100%; padding: .8rem; border-radius: .7rem; color: white; background: #164dbf; text-decoration: none; font-weight: 650 }
+    #extension:hover { background: #103d99 }
+    #extension svg { width: 18px; height: 18px }
+    #stop { margin: 1rem auto 0; background: transparent; border: none; font: inherit; color: #465574; cursor: pointer; text-decoration: underline; text-underline-offset: .22em }
+    #stop:not([hidden]) { display: block }
+    footer { border-top: 1px solid #e0e6ef; display: flex; flex-wrap: wrap; gap: .65rem 1.35rem; font-size: .9rem; margin-top: 1.5rem; padding-top: 1.15rem }
+    #details { color: #475d79 }
   </style>
 </head>
 <body>
   <main>
-    <h1>하단 50% 축소 + 기록 버튼 제거</h1>
-    <p>설치 화면으로 이동합니다. 확장 프로그램을 먼저 설치한 경우, 설치 후 주소창에 <strong>unkown888888.github.io/tm</strong>을 다시 입력하세요.</p>
-    <p><a id="install" href="https://raw.githubusercontent.com/UNKOWN888888/corner-history-userscript/main/corner-history.user.js">스크립트 직접 설치</a></p>
-    <p><a id="extension" href="https://www.tampermonkey.net/">Tampermonkey 확장 프로그램 설치</a></p>
-    <a href="https://github.com/UNKOWN888888/corner-history-userscript#readme">설치 방법과 소스 코드</a>
+    <header>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#19263c"/>
+        <circle cx="10" cy="20" r="5" fill="white"/>
+        <circle cx="22" cy="20" r="5" fill="white"/>
+      </svg>
+      하단 50% 축소 + 기록 버튼 제거
+    </header>
+    <h1 id="title">Tampermonkey 설치</h1>
+    <p id="hint">확장 프로그램을 설치하고 이 탭에서 스크립트 직접 설치를 누르세요.</p>
+    <a id="extension" href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">
+      <span id="store-label">스토어 열기</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+    </a>
+    <button id="stop" type="button" hidden>자동 연결 중지</button>
+    <footer>
+      <a id="install" href="https://raw.githubusercontent.com/UNKOWN888888/corner-history-userscript/main/corner-history.user.js">스크립트 직접 설치</a>
+      <a id="details" href="https://github.com/UNKOWN888888/corner-history-userscript#readme">설치 도움말</a>
+    </footer>
   </main>
   <script>
-    const stores = {
-      chrome: 'https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=ko',
-      edge: 'https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd',
-      firefox: 'https://addons.mozilla.org/ko/firefox/addon/tampermonkey/'
-    };
+    'use strict';
+    const installer = 'https://unkown888888.github.io/corner-history-userscript/install.user.js';
     const extension = document.getElementById('extension');
+    const title = document.getElementById('title');
+    const hint = document.getElementById('hint');
+    const storeLabel = document.getElementById('store-label');
+    const stop = document.getElementById('stop');
+    const key = 'corner-history.waitUntil';
+    const duration = 5 * 60 * 1000;
     const ua = navigator.userAgent;
-    if (/Edg\//.test(ua)) extension.href = stores.edge;
-    else if (/Firefox\//.test(ua)) extension.href = stores.firefox;
-    else if (/Chrome\//.test(ua) && !/Android|OPR\//.test(ua)) extension.href = stores.chrome;
-
-    // Tampermonkey가 설치 요청을 처리하지 않은 브라우저만 스토어로 이동합니다.
-    if (location.search === '?extension') {
-      location.replace(extension.href);
-    } else if (location.search !== '?help') {
-      location.replace('https://unkown888888.github.io/corner-history-userscript/install.user.js');
+    if (/Edg\//.test(ua)) {
+      extension.href = 'https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd';
+      storeLabel.textContent = 'Edge 추가 기능 열기';
+    } else if (/Firefox\//.test(ua)) {
+      extension.href = 'https://addons.mozilla.org/ko/firefox/addon/tampermonkey/';
+      storeLabel.textContent = 'Firefox 부가 기능 열기';
+    } else if (/Chrome\//.test(ua) && !/Android|OPR\//.test(ua)) {
+      extension.href = 'https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=ko';
+      storeLabel.textContent = 'Chrome 웹 스토어 열기';
     }
+
+    let timer;
+    let waiting = false;
+    function show(heading, text) {
+      title.textContent = document.title = heading;
+      hint.textContent = text;
+    }
+
+    function endWait() {
+      clearTimeout(timer);
+      waiting = false;
+      stop.hidden = true;
+      try { sessionStorage.removeItem(key); } catch {}
+    }
+
+    // 스토어는 별도 탭에 두고, 원래 탭에서만 설치 요청을 다시 보냅니다.
+    function waitForExtension(deadline) {
+      clearTimeout(timer);
+      if (deadline <= Date.now()) {
+        endWait();
+        show('자동 연결 대기 종료', '설치를 마쳤다면 아래에서 스크립트 직접 설치를 누르세요.');
+        return;
+      }
+      waiting = true;
+      stop.hidden = false;
+      show('Tampermonkey 설치 대기 중', '이 탭을 열어 두고 스토어에서 Tampermonkey를 추가하세요. 최대 5분간 확인하며, 설치되면 스크립트 설치 화면이 자동으로 열립니다.');
+      timer = setTimeout(() => {
+        if (Date.now() < deadline) location.replace(installer);
+        else waitForExtension(deadline);
+      }, Math.min(4500, deadline - Date.now()));
+    }
+
+    function startWait() {
+      const deadline = Date.now() + duration;
+      try {
+        sessionStorage.setItem(key, String(deadline));
+        waitForExtension(deadline);
+      } catch {
+        show('스토어에서 설치를 마쳐 주세요', '이 브라우저에서는 자동 연결이 어렵습니다. 설치 후 이 탭의 스크립트 직접 설치를 누르세요.');
+      }
+    }
+
+    // 수동 안내에서 시작한 경우도 첫 재시도부터 같은 대기 경로를 사용합니다.
+    extension.addEventListener('click', () => {
+      if (location.search === '?help') history.replaceState(null, '', '?extension');
+      startWait();
+    });
+    document.getElementById('install').addEventListener('click', endWait);
+    stop.addEventListener('click', () => {
+      endWait();
+      show('자동 연결을 중지했습니다', '설치를 마쳤다면 아래에서 스크립트 직접 설치를 누르세요.');
+    });
+
+    // 확장 프로그램이 요청을 처리하면 설치 화면이 열리고 여기로 돌아오지 않습니다.
+    function route() {
+      if (location.search === '?help') {
+        endWait();
+        show('설치 방법 선택', '처음이라면 스토어에서 Tampermonkey를 추가하세요. 이미 설치했다면 스크립트 직접 설치를 누르세요.');
+        return;
+      }
+      if (location.search !== '?extension') {
+        endWait();
+        location.replace(installer);
+        return;
+      }
+
+      let deadline;
+      try { deadline = Number(sessionStorage.getItem(key)); } catch {}
+      if (deadline > 0 && deadline <= Date.now() + duration) {
+        waitForExtension(deadline);
+        return;
+      }
+      show('Tampermonkey 설치하기', '아래 버튼으로 스토어를 열고 확장 프로그램을 추가하세요. 이 탭을 열어 두면 스크립트 설치 화면으로 자동 연결됩니다.');
+      const store = window.open('about:blank', '_blank');
+      if (store) {
+        store.opener = null;
+        store.location.replace(extension.href);
+        startWait();
+      }
+    }
+
+    // 브라우저의 뒤로 가기로 복원한 탭에서 재시도가 반복되지 않게 합니다.
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && waiting) {
+        endWait();
+        show('자동 연결을 중지했습니다', '설치를 마쳤다면 아래에서 스크립트 직접 설치를 누르세요.');
+      }
+    });
+    route();
   </script>
 </body>
 </html>
